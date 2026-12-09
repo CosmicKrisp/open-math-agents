@@ -1,16 +1,16 @@
-"""Directed certification from a folded radial integral, using only standard Python.
+"""Directed certification from full-triangle moments, using only standard Python.
 
 Input coefficients use the physical coordinates at the file's reference charge.
 This independent implementation never imports the upstream or primary integrator.
 """
 import json
+import sys
 import time
 from collections import defaultdict
 from fractions import Fraction as F
 from functools import cache
 from math import comb, factorial, lcm
 
-GRID = 10**110
 R, S, U = 256**2, 256, 1
 VOL = R+S+U
 
@@ -103,6 +103,7 @@ def log_interval(q):
 
 
 def inverse_nucleus(a,b,c):
+    """Taylor coefficients for one remaining 1/r. Swap a,b for 1/s."""
     s,q,r=a+b,a+c,b+c
     def axis(power,rate):
         return divide((GRID,GRID),power*rate**power)
@@ -130,10 +131,16 @@ def inverse_nucleus(a,b,c):
 
 
 class Moments:
+    """Full triangle, combined rates a,b,c. For key=256**2*i+256*j+k,
+    moment(key)/GRID (endpointwise) encloses the flat dr ds du integral of
+    r**(i-1) s**(j-1) u**k exp(-a*r-b*s-c*u). Rotations are omitted.
+    """
     def __init__(self,a,b,c):
         s,q,r=a+b,a+c,b+c
         if min(s,q,r)<=0:
             raise ValueError('unbounded exponential')
+        # Coefficients of G(a-X,b-Y,c-Z)/2 by successive series division.
+        # G is the flat exponential integral 2/[(a+b)(a+c)(b+c)].
         @cache
         def one(i,j):
             if min(i,j)<0:
@@ -168,6 +175,45 @@ class Moments:
                 raise ValueError('double nuclear inverse not used by certificate')
             return l*fact,h*fact
         self.moment=moment
+
+
+def moment_self_test():
+    # At (1,1,0), r=x+y, s=x+w, u=y+w with independent normalized
+    # exponential variables of rates (2,1,1). Their total mass G is one.
+    rational_cases = [
+        ((1,1,0), (1,1,0), F(1)),
+        ((1,1,0), (2,1,0), F(3,2)),
+        ((1,1,0), (2,2,0), F(5,2)),
+        ((1,1,0), (3,1,0), F(7,2)),
+        ((F(3,2),F(5,2),F(-1,2)), (1,1,2), F(7,8)),
+        ((2,1,1), (0,1,0), F(1,3)),
+        ((1,2,1), (1,0,0), F(1,3)),
+    ]
+
+    def compare(rates, indices, label, expected_lo, expected_hi):
+        i,j,k = indices
+        grid_lo,grid_hi = Moments(*map(F,rates)).moment(i*R+j*S+k)
+        lo,hi = F(grid_lo,GRID),F(grid_hi,GRID)
+        if not (lo <= expected_lo <= expected_hi <= hi and grid_hi-grid_lo < 1000):
+            raise ArithmeticError(f'moment check failed at {rates}, {indices}')
+        print('rates', tuple(map(str,rates)), 'indices', indices,
+              'closed form', label, 'grid', f'[{lo}, {hi}]')
+
+    for rates,indices,value in rational_cases:
+        compare(rates, indices, str(value), value, value)
+
+    # Independent log series: log(2) = sum 1/(n*2**n), with remaining
+    # tail at most 1/((m+1)*2**m). Test both signs of the divided difference.
+    m = 640
+    lower = 2*sum(F(1,n*2**n) for n in range(1,m+1))
+    upper = lower + F(2,(m+1)*2**m)
+    for rates in ((1,1,0),(1,0,1)):
+        compare(rates, (0,1,0), '2*log(2)', lower, upper)
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['--self-test']:
+    moment_self_test()
+    sys.exit(0)
 
 
 def specs(data):
@@ -240,6 +286,8 @@ def all_moments(data, residual=True):
         for j,(aa,bb,cc,(pp,dd),(app,ee)) in enumerate(blocks[:i+1]):
             w=Moments(a+aa,b+bb,c+cc)
             count=1 if i==j else 2
+            # If L=rsu times the stripped action, the numerators for the
+            # common 1/(rs) kernel are (rs)^2 p p', rs p L', and L L'.
             products=[(p,pp,d*dd,2*R+2*S),(p,app,d*ee,R+S)]
             if residual:
                 products.append((ap,app,e*ee,0))
@@ -543,6 +591,9 @@ if not (lo<=hi<1 and d>0 and mhi+d*nhi<0):
     raise ArithmeticError('strict variational upper binding failed')
 print('Upper trial shifted form / scaled weighted norm (upper, units 1e-30):',
       -((-(mhi/(z*nhi) + (1/hi-1))*10**30)//1))
+# Exact slack for the directed endpoints used above, in the same normalization.
+print('Certified upper-end margin (normalized, exact rational):',
+      -(mhi+d*nhi)/(z*nhi))
 z0 = F(trial_0['charge'])
 (nl,nh),(ml,mh),(ql,qh) = lower_checked[2]
 variance_hi = qh/(z0*z0*nl)-(mh/(z0*nh))**2

@@ -41,30 +41,78 @@ L={}&-rsu(D_r^2+D_s^2+2D_u^2)p/2
 $$
 The radial Laplacian and the cosine law for the two mixed derivatives give this identity. The angular reduction supplies the same measure 8π²rsu dr ds du throughout. For a pair with combined nuclear rates A,B, the kernel integrates monomials r^i s^j u^k /(rs) exp(−Ar−Bs) on |r−s|≤u≤r+s. The three numerator polynomials for this kernel are (rs)² p_i p_j, rs p_i L_j, and L_i L_j. All their exponents are nonnegative. Symmetry of P justifies doubling off-diagonal pairs for the mixed form.
 
-On r≥s put s=rv. Integrating u over its interval gives the difference of (1+v)^(k+1) and (1−v)^(k+1), which cancels the possible inverse power of v when j=0. Integrating r gives n! with n=i+j+k. The result is the sum over odd m from 1 through k+1 of 2 binom(k+1,m) G[n,j+m−1]/(k+1). Add the reflected half with A,B and i,j interchanged. Here
+An alternative derivation for $C=0$ folds the triangle at $r=s$. On $r\ge s$ put $s=rv$. Integrating over $u$ produces the difference of $(1+v)^{k+1}$ and $(1-v)^{k+1}$. With $n=i+j+k$, this half contributes $\frac{2}{k+1}\sum_{m\ {\rm odd}}\binom{k+1}{m}G[n,j+m-1]$, for $1\le m\le k+1$. Add the reflected half with $A,B$ and $i,j$ interchanged. The folded table is
 $$
 G[n,h]=n!\int_0^1 v^h(A+Bv)^{-n-1}dv,\quad 0\le h\le n.
 $$
 G[0,0]=log((A+B)/A)/B. Integration by parts yields B G[n,h]=−(n−1)!/(A+B)^n plus (n−1)!/A^n when h=0, or h G[n−1,h−1] when h>0. This includes the full unequal-rate and equal-rate cases.
 
-The folded verifier encloses every G on an integer grid of 10^110 subdivisions per unit. Divisions and signed products use paired floors and ceilings. For logarithms, range-reduce by powers of two and use log x=2 Σ y^(2j+1)/(2j+1) with y=(x−1)/(x+1) in [0,1/3]. The unevaluated series before doubling is bounded by 9/8 times the first omitted power. Monomial convolution clears a common positive denominator for each shell. The packed key 256²i+256j+k is additive without carries at the frozen degrees (the largest single-shell exponent increases by at most three during differential action). Signed coefficients select outward endpoints before addition. The lower comparison uses the upper Qp and the lower −Mp. The upper comparison uses the upper Mp and upper Np with positive displacement. All acceptance tests are rational and recomputed. The discovery algorithm and floating-point diagnostics play no part in those comparisons.
+The submitted program uses the full-triangle recurrence below for all exponential blocks, including $C=0$. The symbol $G[n,h]$ above belongs to the folded derivation. The compact-support calculation later uses $G(v)=\sqrt{1+v^2}$ as an angular change of variables.
 
 The original five-set trial coefficients are credited to cdev9, distributed with the Apache 2.0 repository license, in the public critical-charge contribution at revision 47d618b7863765695c18eb7b848c5a7569e54de1. Any refitted coefficients in the package are identified by filename above their data in run.py. The direct generalized variational formulation for helium has prior art in Sergeev and Kais. [Original trial](https://github.com/cdev9/open-math-agents/tree/47d618b7863765695c18eb7b848c5a7569e54de1) · [Sergeev and Kais (1999)](https://doi.org/10.1088/0305-4470/32/39/312)
 
-## Fully correlated exponential moments
+## The integral returned by `Moments.moment`
 
-When the frozen sets have a fourth field, a primitive is \(r^is^ju^k e^{-ar-bs-cu}\), where a three-field record means \(c=0\). The action polynomial uses \(D_u=\partial_u-c\) in the earlier formula including its mixed derivatives. For \(r=x+y,\ s=x+w,\ u=y+w\), the exponential decays in all directions when \(a+b,a+c,b+c>0\). These inequalities also give exponential domination by a weaker exponential in \(r+s\); the same \(H^2\) and weighted-moment argument applies. The selected package integrates the triangle by the following generating function instead of the folded \(c=0\) table.
+For a product of two exponential blocks, let $(A,B,C)=(a+a',b+b',c+c')$ be the **combined** rates in $e^{-Ar-Bs-Cu}$. A three-field input block has $c=0$. A four-field block uses its specified $c$ and replaces $D_u$ above by $\partial_u-c$, including in the mixed derivatives. Each block has positive pair sums. Thus its exponent dominates a positive multiple of $r+s$ on the triangle and the same domain and decay arguments apply.
 
-For combined rates \(A,B,C\), set \(S=A+B,\ D=A+C,\ E=B+C\). The triangle integral of the flat exponential is \(2/(SDE)\) by the positive-octant coordinates and Jacobian two. Inserting \(A-X,B-Y,C-Z\) into this kernel produces a Taylor series whose \(X^iY^jZ^k\) coefficient times \(i!j!k!\) is the moment of \(r^is^ju^k\). Strict positivity of the three pair sums justifies differentiating under the integral. For the denominator \(rs\), cancel any positive power of each radius first. The norm and energy numerator shifts supply both required positive powers. In the square, every individual action monomial has at least one nuclear-radius factor, so the squared product cannot leave both inverses at once.
+Let $T=\{r,s\ge0,\ |r-s|\le u\le r+s\}$. With nonnegative integral numerator indices $(i,j,k)$ the scalar moment is
 
-When a single \(1/r\) remains, integrate the flat kernel in its first rate from \(A\) to infinity. Positivity justifies the integral for all real rates with positive pair sums. Its result is \(2\log(S/D)/[(B-C)E]\) with the continuous equal-rate limit. To insert powers of \(s,u\), use the coefficients of
-\[
-\frac{2}{E-Y-Z}\,
-\frac{\log(S-Y)-\log(D-Z)}{B-C-Y+Z}.
-\]
-For \(B\ne C\), the logarithm series has constant \(\log(S/D)\), coefficients \(-1/(jS^j)\) on the \(Y\) axis and \(1/(kD^k)\) on the \(Z\) axis. Division by \(B-C-Y+Z\) and then by \(E-Y-Z\) gives the two short coefficient recurrences in the program. At \(B=C\), \(S=D\); the coefficient of \(Y^j Z^k\) in the log divided difference equals \(1/[(j+k+1)S^{j+k+1}]\), by factoring the difference of powers. Exchange the radii for a single \(1/s\). Multiply Taylor coefficients by factorials after division. The regular kernel is obtained by three analogous divisions by linear polynomials.
+$$
+m_{ijk}(A,B,C)=\int_T \frac{r^i s^j u^k}{rs}\,e^{-Ar-Bs-Cu}\,dr\,ds\,du .
+$$
 
-Directed integer endpoints on a \(10^{-180}\) grid enclose these recurrences. Negative divisors swap endpoints, and coefficients of either sign do likewise in contractions. Roots and numerical linear systems are absent from the checking program. The same endpoint tests apply to all choices of the third exponential rate.
+The API call `Moments(A,B,C).moment(256**2*i + 256*j + k)` returns integer bounds $(l,h)$ with $l/10^{180}\le m_{ijk}\le h/10^{180}$. Thus $(1,1,0)$ is the flat exponential and $(2,2,0)$ inserts $rs$. Either nuclear index may vanish, giving a single inverse radius. The unused case $i=j=0$ is rejected. The packed keys add without carries at the frozen degrees.
+
+To see how this measure enters the physics, orient the first electron in $4\pi$ solid angle and integrate the azimuth of the second in $2\pi$. The remaining variable is their mutual angle $\theta$, with $u^2=r^2+s^2-2rs\cos\theta$. Hence $|d\cos\theta|=u\,du/(rs)$ and $d^3x_1\,d^3x_2=8\pi^2rsu\,dr\,ds\,du$ for rotational scalars. The certificate omits the common positive $8\pi^2$ throughout. If $p_i$ is a shell polynomial and $L_i=rsu\,e^{ar+bs+cu}P[p_i e^{-ar-bs-cu}]$, the numerator contracted against $e^{-Ar-Bs-Cu}dr\,ds\,du/(rs)$ is
+
+| Moment in input coordinates | Numerator | Shift of the product's powers in `all_moments` |
+|---|---|---|
+| $N_p=\int \lvert\psi\rvert^2/u$ | $(rs)^2p_i p_j$ | $(2,2,0)$ |
+| $M_p=\langle\psi,P\psi\rangle$ | $rs\,p_i L_j$ | $(1,1,0)$ |
+| $Q_p=\int u\lvert P\psi\rvert^2$ | $L_i L_j$ | $(0,0,0)$ |
+
+Each action monomial carries $r$ or $s$, so the last row also needs at most one inverse radius. Self-adjointness gives equal integrated off-diagonal orientations for $M_p$. The compact correction uses the same angular normalization and adds its mixed and diagonal terms as described below.
+
+### Generating function and recurrence
+
+Set $x=(r+s-u)/2,\ y=(r+u-s)/2,\ w=(s+u-r)/2$. These variables fill the positive octant once, with $r=x+y,\ s=x+w,\ u=y+w$ and $|d(r,s,u)/d(x,y,w)|=2$. Write $S=A+B,\ D=A+C,\ E=B+C$. The convergence conditions are precisely $S,D,E>0$. The flat generating integral is
+
+$$
+G(A,B,C)=m_{110}=\int_T e^{-Ar-Bs-Cu}\,dr\,ds\,du
+=2\int_{[0,\infty)^3}e^{-Sx-Dy-Ew}\,dx\,dy\,dw=\frac{2}{SDE}.
+$$
+
+Replacing $(A,B,C)$ with $(A-X,B-Y,C-Z)$ multiplies the integrand by $e^{Xr+Ys+Zu}$. Positive pair sums give exponential domination in a neighborhood of zero. For $i,j\ge1$, the coefficient of $X^{i-1}Y^{j-1}Z^k$ in the shifted $G$, multiplied by $(i-1)!(j-1)!k!$, equals $m_{ijk}$. Equivalently, apply $(-\partial_A)^{i-1}(-\partial_B)^{j-1}(-\partial_C)^k$ to $G$ with no further factorial.
+
+The functions `one`, `two` and `three` successively divide the constant series $1$ by $S-X-Y$, $D-X-Z$ and $E-Y-Z$. For example, if $(S-X-Y)H=F$, then $S\,H_{pqt}=F_{pqt}+H_{p-1,q,t}+H_{p,q-1,t}$, with out-of-range coefficients zero. The other two divisions use their respective variable pairs. `moment` restores the Jacobian $2$ and the factorials after the third division.
+
+For $i=0,j\ge1$, integrate $G$ in its first rate from $A$ to infinity. Tonelli's theorem gives $e^{-Ar}/r$ inside the triangle integral. The resulting generating function for the remaining powers of $s,u$ is
+
+$$
+\frac{2}{E-Y-Z}\,\frac{\log(S-Y)-\log(D-Z)}{B-C-Y+Z}.
+$$
+
+For $B\ne C$ the numerator has constant $\log(S/D)$ and nonconstant coefficients $-1/(pS^p)$ on the $Y$ axis and $1/(qD^q)$ on the $Z$ axis. Matching coefficients after division by $B-C-Y+Z$ gives `ell`, then division by $E-Y-Z$ with numerator $2\,\texttt{ell}$ gives `val`. At $B=C$ the log divided difference has coefficient $1/[(p+q+1)S^{p+q+1}]$ at $Y^pZ^q$ by the difference-of-powers identity. Multiply the final coefficient by $(j-1)!k!$. Exchanging $(A,i)$ with $(B,j)$ handles $j=0$. The program rounds each division outward, reversing endpoints for negative divisors or multipliers. Logarithms use the positive atanh series with a bounded remainder.
+
+### Closed-form checks
+
+At the explicit combined rates $(A,B,C)=(1,1,0)$, integrating $u$ first gives its interval length $2\min(r,s)$. Write $\min(r,s)=\int_0^\infty {\bf1}_{t\le r}{\bf1}_{t\le s}\,dt$. The following checks use only one-dimensional exponential integrals.
+
+| Indices | Full-triangle integral after integrating $r,s$ | Exact value |
+|---|---|---|
+| $(1,1,0)$ | $2\int_0^\infty e^{-2t}\,dt$ | $1$ |
+| $(2,1,0)$ | $2\int_0^\infty (1+t)e^{-2t}\,dt$ | $3/2$ |
+| $(2,2,0)$ | $2\int_0^\infty (1+t)^2e^{-2t}\,dt$ | $5/2$ |
+
+The plain $rs$ integral at these rates is the third row. Restricting it to $r>s$ gives $5/4$ by exchange symmetry. There are two different derivatives here. With $D,E$ fixed, differentiating $2/(SDE)$ in $S$ alone gives $-G/S=-1/2$ and inserts $-x$. Varying the original rate $A$ changes both $S$ and $D$, inserts $-(x+y)=-r$, and gives $\partial_A G=-G(1/S+1/D)=-3/2$. Thus $m_{210}=-\partial_A G=3/2$.
+
+Three calculations reproduce the remaining self-test values.
+
+- Inserting $r^2$ in the same slice gives $m_{310}=2\int_0^\infty (t^2+2t+2)e^{-2t}\,dt=7/2$.
+- At $(3/2,5/2,-1/2)$ the octant rates $(S,D,E)$ are $(4,1,2)$ and $G=1/4$. Integrating $(y+w)^2$ gives $m_{112}=G[2/D^2+2/(DE)+2/E^2]=7/8$.
+- For $m_{010}$, put $x=tv,\ y=t(1-v)$ in the octant integral. The Jacobian $t$ cancels $1/r=1/t$. The $w,t$ integrals leave $(2/E)\int_0^1 [vS+(1-v)D]^{-1}\,dv$. This is $1/3$ at $(2,1,1)$, as is $m_{100}$ with the two nuclear rates exchanged. At $(1,1,0)$ and $(1,0,1)$ it gives $2\log 2$ in both orders of $S,D$. The test independently encloses $\log 2=\sum_{n\ge1}2^{-n}/n$ with tail at most $2^{-m}/(m+1)$ after $m$ terms.
+
+From the evidence directory run `python -I -B run.py --self-test` for closed forms alongside the computed enclosures, then `python -I -B run.py` for the full certificate. Its exact rational upper-margin diagnostic uses $b=Z_+$, $d=z(1/b-1)$ and the upper enclosure endpoints $M_{\rm hi},N_{\rm hi}$. It prints the positive number $-(M_{\rm hi}+dN_{\rm hi})/(zN_{\rm hi})$. This is a rigorous lower bound on the magnitude of the true negative normalized form, since $M_p\le M_{\rm hi}<0$ and $0<N_p\le N_{\rm hi}$. A positive margin below $10^{-30}$ rounds to zero in the original outward display. The final JSON line contains the claimed interval.
 
 
 ## Upstream coefficient license
